@@ -281,7 +281,21 @@ def get_excel_sheets(file):
     except:
         return ['Sheet1']
 
-def apply_filters(df, filters):
+def is_valid_dataframe(df):
+    if df is None:
+        return False
+    if not isinstance(df, pd.DataFrame):
+        return False
+    if df.empty:
+        return False
+    if len(df.columns) == 0:
+        return False
+    return True
+
+def apply_filters(df, filters, valid_columns=None):
+    if not is_valid_dataframe(df):
+        return df
+    
     if not filters:
         return df
     
@@ -295,63 +309,69 @@ def apply_filters(df, filters):
         if col not in filtered_df.columns:
             continue
         
-        if op == 'equals':
-            if is_numeric_dtype(filtered_df[col]):
-                try:
-                    filtered_df = filtered_df[filtered_df[col] == float(val)]
-                except:
-                    pass
-            else:
-                filtered_df = filtered_df[filtered_df[col] == val]
+        if valid_columns and col not in valid_columns:
+            continue
         
-        elif op == 'not_equals':
-            if is_numeric_dtype(filtered_df[col]):
-                try:
-                    filtered_df = filtered_df[filtered_df[col] != float(val)]
-                except:
-                    pass
-            else:
-                filtered_df = filtered_df[filtered_df[col] != val]
-        
-        elif op == 'greater_than':
-            if is_numeric_dtype(filtered_df[col]):
-                try:
-                    filtered_df = filtered_df[filtered_df[col] > float(val)]
-                except:
-                    pass
-        
-        elif op == 'less_than':
-            if is_numeric_dtype(filtered_df[col]):
-                try:
-                    filtered_df = filtered_df[filtered_df[col] < float(val)]
-                except:
-                    pass
-        
-        elif op == 'greater_equal':
-            if is_numeric_dtype(filtered_df[col]):
-                try:
-                    filtered_df = filtered_df[filtered_df[col] >= float(val)]
-                except:
-                    pass
-        
-        elif op == 'less_equal':
-            if is_numeric_dtype(filtered_df[col]):
-                try:
-                    filtered_df = filtered_df[filtered_df[col] <= float(val)]
-                except:
-                    pass
-        
-        elif op == 'contains':
-            filtered_df = filtered_df[filtered_df[col].astype(str).str.contains(str(val), na=False)]
-        
-        elif op == 'not_contains':
-            filtered_df = filtered_df[~filtered_df[col].astype(str).str.contains(str(val), na=False)]
-        
-        elif op == 'is_null':
-            filtered_df = filtered_df[filtered_df[col].isnull()]
-        
-        elif op == 'is_not_null':
-            filtered_df = filtered_df[~filtered_df[col].isnull()]
+        try:
+            if op == 'equals':
+                if is_numeric_dtype(filtered_df[col]):
+                    try:
+                        filtered_df = filtered_df[filtered_df[col] == float(val)]
+                    except:
+                        pass
+                else:
+                    filtered_df = filtered_df[filtered_df[col] == val]
+            
+            elif op == 'not_equals':
+                if is_numeric_dtype(filtered_df[col]):
+                    try:
+                        filtered_df = filtered_df[filtered_df[col] != float(val)]
+                    except:
+                        pass
+                else:
+                    filtered_df = filtered_df[filtered_df[col] != val]
+            
+            elif op == 'greater_than':
+                if is_numeric_dtype(filtered_df[col]):
+                    try:
+                        filtered_df = filtered_df[filtered_df[col] > float(val)]
+                    except:
+                        pass
+            
+            elif op == 'less_than':
+                if is_numeric_dtype(filtered_df[col]):
+                    try:
+                        filtered_df = filtered_df[filtered_df[col] < float(val)]
+                    except:
+                        pass
+            
+            elif op == 'greater_equal':
+                if is_numeric_dtype(filtered_df[col]):
+                    try:
+                        filtered_df = filtered_df[filtered_df[col] >= float(val)]
+                    except:
+                        pass
+            
+            elif op == 'less_equal':
+                if is_numeric_dtype(filtered_df[col]):
+                    try:
+                        filtered_df = filtered_df[filtered_df[col] <= float(val)]
+                    except:
+                        pass
+            
+            elif op == 'contains':
+                filtered_df = filtered_df[filtered_df[col].astype(str).str.contains(str(val), na=False)]
+            
+            elif op == 'not_contains':
+                filtered_df = filtered_df[~filtered_df[col].astype(str).str.contains(str(val), na=False)]
+            
+            elif op == 'is_null':
+                filtered_df = filtered_df[filtered_df[col].isnull()]
+            
+            elif op == 'is_not_null':
+                filtered_df = filtered_df[~filtered_df[col].isnull()]
+        except Exception as e:
+            continue
     
     return filtered_df
 
@@ -485,14 +505,22 @@ def main():
             filtered_df = apply_filters(df_raw, st.session_state.filters)
             
             st.markdown("# " + get_text('dataset_stats') + ".")
-            st.markdown(f"- {get_text('num_records')}: **{filtered_df.shape[0]}** (原始: {rows})")
-            st.markdown("<style>p{color:#008ae6;}</style>", unsafe_allow_html=True)
-            st.markdown('**' + get_text('few_rows') + '**', unsafe_allow_html=True)
-            st.write(filtered_df.astype('object').head(5))
-            stats_n = st.checkbox(get_text('quick_stats'))
-            if stats_n:
-                st.markdown('**' + get_text('few_stats') + '**')
-                st.write(filtered_df.describe(include='all').T, width=600, height=900)
+            
+            if is_valid_dataframe(filtered_df):
+                st.markdown(f"- {get_text('num_records')}: **{filtered_df.shape[0]}** (原始: {rows})")
+                st.markdown("<style>p{color:#008ae6;}</style>", unsafe_allow_html=True)
+                st.markdown('**' + get_text('few_rows') + '**', unsafe_allow_html=True)
+                st.write(filtered_df.astype('object').head(5))
+                stats_n = st.checkbox(get_text('quick_stats'))
+                if stats_n:
+                    st.markdown('**' + get_text('few_stats') + '**')
+                    try:
+                        st.write(filtered_df.describe(include='all').T, width=600, height=900)
+                    except Exception as e:
+                        st.warning("无法生成统计信息：数据格式可能不正确。")
+            else:
+                st.warning("筛选后的数据为空或无效，请调整筛选条件。")
+                st.markdown(f"- 原始数据记录数: **{rows}**")
         
         elif page == get_text('visual_data_explorer'):
             with st.expander(get_text('data_filter'), expanded=False):
@@ -565,186 +593,204 @@ def main():
             viz_page = st.sidebar.radio(get_text('lets_do'),(get_text('plot_1'), get_text('plot_2')), key="plot_selection")
             st.markdown("# " + get_text('visual_data_explorer_title'))
             
-            if st.session_state.filters:
-                st.info(f"{get_text('filter_applied')}: {filtered_df.shape[0]} 行 (原始: {rows} 行)")
-            
-            col_list = list(filtered_df.columns)
-            col_list.insert(0, get_text('no_none'))
-            
-            if viz_page == get_text('plot_1'):
-                x_axis1 = st.sidebar.selectbox(get_text('select_xaxis'), (filtered_df.columns), 1)
-                y_axis1 = st.sidebar.selectbox(get_text('select_yaxis'), (filtered_df.columns), 2)
-                z_axis1 = st.sidebar.selectbox(get_text('addn_col'), (col_list))
-                if x_axis1 == y_axis1:
-                    st.error(get_text('different_columns'))
-                plot1 = st.checkbox(get_text('generate_plot_1'), key='Plot1_Generate')
-                if z_axis1 == get_text('no_none') and is_numeric_dtype(filtered_df[y_axis1]):
-                    acheck1 = st.radio(get_text('aggregate_options'),('None','mean','sum','count'), index=1, key="sidebar_agg_plot1")
-                else:
-                    acheck1 = st.radio(get_text('aggregate_options'),('None','count'), index=1, key="sidebar_agg_plot2")
-                charts = st.sidebar.selectbox(get_text('chart_type'),('default','scatter','bar','pie', 'heatmap','histogram','box','multi_yaxis_scatter'), key="sidebar_chart_plot1")
-                if plot1 and x_axis1 != y_axis1:
-                    fig = None
-                    if charts=='default':
-                        if filtered_df[x_axis1].nunique() > 100:
-                            scmodechk1 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio")
-                            fig = scatter_plot(filtered_df, x_axis1, y_axis1, z_axis1, scmodechk1, aggfunc=acheck1, color=clrchk)
-                            st.plotly_chart(fig)
-                            st.session_state.fig1 = fig
-                        else:
-                            barmodechk1 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio")
-                            fig = bar_plot(filtered_df, x_axis1, y_axis1, z_axis1, barmodechk1, aggfunc=acheck1, color=clrchk)
-                            st.plotly_chart(fig)
-                            st.session_state.fig1 = fig
-                    elif charts =='scatter':
-                            scmodechk1 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio")
-                            fig = scatter_plot(filtered_df, x_axis1, y_axis1,z_axis1, scmodechk1, aggfunc=acheck1, color=clrchk)
-                            st.plotly_chart(fig)
-                            st.session_state.fig1 = fig
-                    elif charts =='bar':
-                        barmodechk1 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio")
-                        fig = bar_plot(filtered_df, x_axis1, y_axis1, z_axis1, barmodechk1, aggfunc=acheck1, color=clrchk)
-                        st.plotly_chart(fig)
-                        st.session_state.fig1 = fig
-                    elif charts =='pie':
-                        pieaxis = st.radio(get_text('pie_plot_on'),('xaxis','yaxis'), 0, key="pie_axis_radio")
-                        fig = pie_plot(filtered_df, x_axis1, y_axis1, pieaxis, color=clrchk)
-                        st.plotly_chart(fig)
-                        st.session_state.fig1 = fig
-                    elif charts == 'heatmap':
-                        if z_axis1 == get_text('no_none'):
-                            st.error(get_text('error_zaxis'))
-                        elif is_numeric_dtype(filtered_df[z_axis1]):
-                            htmap_agg1 = st.sidebar.radio(get_text('aggregate_options_zaxis'),('mean','sum','count'), key="heatmap_agg")
-                            fig = heatmap_plot(filtered_df, x_axis1, y_axis1, z_axis1, htmap_agg1, color=clrchk)
-                            st.plotly_chart(fig)
-                            st.session_state.fig1 = fig
-                        else:
-                            fig = heatmap_plot(filtered_df, x_axis1, y_axis1, z_axis1, 'count', color=clrchk)
-                            st.plotly_chart(fig)
-                            st.session_state.fig1 = fig
-                    elif charts == 'histogram':
-                        histbox = st.radio(get_text('histogram_norm'),('count','percent','probability','density','probability density'), 0, key="hist_norm_radio")
-                        histaxis = st.radio(get_text('histogram_on'),('xaxis','yaxis','x and yaxis'), 0, key="hist_axis_radio")
-                        fig = histogram_plot(filtered_df, x_axis1, y_axis1, histbox, histaxis)
-                        st.plotly_chart(fig)
-                        st.session_state.fig1 = fig
-                    elif charts == 'box':
-                        boxpt = st.radio(get_text('box_plot_points'),('False','all','outliers','suspectedoutliers'), 1, key="box_points_radio")
-                        boxaxis = st.radio(get_text('boxplot_on'),('xaxis','yaxis','x and yaxis'), 0, key="box_axis_radio")
-                        fig = box_plot(filtered_df, x_axis1, y_axis1, boxpt, boxaxis)
-                        st.plotly_chart(fig)
-                        st.session_state.fig1 = fig
-                    else:
-                        selected_multiaxis = st.multiselect(get_text('select_multiple_yaxis'), filtered_df.columns)
-                        fig = goscatter_plot(filtered_df,x_axis1, selected_multiaxis, aggfunc=acheck1)
-                        st.plotly_chart(fig)
-                        st.session_state.fig1 = fig
-                    
-                    if st.session_state.fig1 is not None:
-                        st.markdown(f"### {get_text('export_chart')}")
-                        col1, col2 = st.columns(2)
-                        with col1:
-                            export_format = st.selectbox(get_text('export_format'), ['PNG', 'SVG', 'PDF', 'JPG'], key='export_format_1')
-                        with col2:
-                            st.markdown('<br>', unsafe_allow_html=True)
-                            chart_buffer = export_chart(st.session_state.fig1, export_format)
-                            if chart_buffer:
-                                st.download_button(
-                                    label=f"{get_text('download')} {export_format}",
-                                    data=chart_buffer,
-                                    file_name=f"chart1.{export_format.lower()}",
-                                    mime=f"image/{export_format.lower()}" if export_format != 'PDF' else "application/pdf"
-                                )
-                    
-                    plot1_text = st.text_area(get_text('text_area_observations'), key="Plot1_textarea")
+            if not is_valid_dataframe(filtered_df):
+                st.warning("筛选后的数据为空或无效，请调整筛选条件。")
+                st.markdown(f"- 原始数据记录数: **{rows}**")
             else:
-                x_axis2 = st.sidebar.selectbox(get_text('select_xaxis_2'),(filtered_df.columns), 1, key="plt2_xaxis")
-                y_axis2 = st.sidebar.selectbox(get_text('select_yaxis_2'),(filtered_df.columns), 2, key="plt2_yaxis")
-                z_axis2 = st.sidebar.selectbox(get_text('addn_col_2'),(col_list), key="plt2_zaxis")
-                if x_axis2 == y_axis2:
-                    st.error(get_text('different_columns'))
-                plot2 = st.checkbox(get_text('generate_plot_2'), key='Plot2_Generate')
-                if z_axis2 == get_text('no_none') and is_numeric_dtype(filtered_df[y_axis2]):
-                    acheck2 = st.radio(get_text('aggregate_options_2'),('None','mean','sum','count'), index=1, key="sidebar_agg_plot2")
-                else:
-                    acheck2 = st.radio(get_text('aggregate_options_2'),('None','count'), index=1, key="sidebar_agg_plot2b")
-                charts2 = st.sidebar.selectbox(get_text('chart_type_2'),('default','scatter','bar','pie', 'heatmap', 'histogram','box', 'multi_yaxis_scatter'), key="sb_chart_plot2")
-                if plot2 and x_axis2 != y_axis2:
-                    fig2 = None
-                    if charts2 =='default':
-                        if filtered_df[x_axis2].nunique() > 100:
-                            scmodechk2 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio2")
-                            fig2 = scatter_plot(filtered_df, x_axis2, y_axis2, z_axis2, scmodechk2, aggfunc=acheck2, color=clrchk)
-                            st.plotly_chart(fig2)
-                            st.session_state.fig2 = fig2
-                        else:
-                            barmodechk2 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio2")
-                            fig2 = bar_plot(filtered_df, x_axis2, y_axis2, z_axis2, barmodechk2, aggfunc=acheck2, color=clrchk)
-                            st.plotly_chart(fig2)
-                            st.session_state.fig2 = fig2
-                    elif charts2 =='scatter':
-                            scmodechk2 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio2")
-                            fig2 = scatter_plot(filtered_df, x_axis2, y_axis2, z_axis2, scmodechk2, aggfunc=acheck2, color=clrchk)
-                            st.plotly_chart(fig2)
-                            st.session_state.fig2 = fig2
-                    elif charts2 =='bar':
-                        barmodechk2 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio2")
-                        fig2 = bar_plot(filtered_df, x_axis2, y_axis2, z_axis2, barmodechk2, aggfunc=acheck2, color=clrchk)
-                        st.plotly_chart(fig2)
-                        st.session_state.fig2 = fig2
-                    elif charts2 =='pie':
-                        pieaxis2 = st.radio(get_text('pie_plot_on'),('xaxis','yaxis'), 0, key="pie_axis_radio2")
-                        fig2 = pie_plot(filtered_df, x_axis2, y_axis2, pieaxis2, color=clrchk)
-                        st.plotly_chart(fig2)
-                        st.session_state.fig2 = fig2
-                    elif charts2 == 'heatmap':
-                        if z_axis2 == get_text('no_none'):
-                            st.error(get_text('error_zaxis'))
-                        elif is_numeric_dtype(filtered_df[z_axis2]):
-                            htmap_agg2 = st.sidebar.radio(get_text('aggregate_options_zaxis'),('mean','sum','count'), key="heatmap_agg2")
-                            fig2 = heatmap_plot(filtered_df, x_axis2, y_axis2, z_axis2, htmap_agg2, color=clrchk)
-                            st.plotly_chart(fig2)
-                            st.session_state.fig2 = fig2
-                        else:
-                            fig2 = heatmap_plot(filtered_df, x_axis2, y_axis2, z_axis2, 'count', color=clrchk)
-                            st.plotly_chart(fig2)
-                            st.session_state.fig2 = fig2
-                    elif charts2 == 'histogram':
-                        histbox2 = st.radio(get_text('histogram_norm_2'),('count','percent','probability','density','probability density'), 0, key="hist_norm_radio2")
-                        histaxis2 = st.radio(get_text('histogram_on_2'),('xaxis','yaxis','x and yaxis'), 0, key="hist_axis_radio2")
-                        fig2 = histogram_plot(filtered_df, x_axis2, y_axis2, histbox2, histaxis2)
-                        st.plotly_chart(fig2)
-                        st.session_state.fig2 = fig2
-                    elif charts2 == 'box':
-                        boxpt2 = st.radio(get_text('box_plot_points_2'),('False','all','outliers','suspectedoutliers'), 1, key="box_points_radio2")
-                        boxaxis2 = st.radio(get_text('boxplot_on_2'),('xaxis','yaxis','x and yaxis'), 0, key="box_axis_radio2")
-                        fig2 = box_plot(filtered_df, x_axis2, y_axis2, boxpt2, boxaxis2)
-                        st.plotly_chart(fig2)
-                        st.session_state.fig2 = fig2
+                if st.session_state.filters:
+                    st.info(f"{get_text('filter_applied')}: {filtered_df.shape[0]} 行 (原始: {rows} 行)")
+                
+                col_list = list(filtered_df.columns)
+                col_list.insert(0, get_text('no_none'))
+                
+                if viz_page == get_text('plot_1'):
+                    x_axis1 = st.sidebar.selectbox(get_text('select_xaxis'), (filtered_df.columns), 1)
+                    y_axis1 = st.sidebar.selectbox(get_text('select_yaxis'), (filtered_df.columns), 2)
+                    z_axis1 = st.sidebar.selectbox(get_text('addn_col'), (col_list))
+                    if x_axis1 == y_axis1:
+                        st.error(get_text('different_columns'))
+                    plot1 = st.checkbox(get_text('generate_plot_1'), key='Plot1_Generate')
+                    if z_axis1 == get_text('no_none') and is_numeric_dtype(filtered_df[y_axis1]):
+                        acheck1 = st.radio(get_text('aggregate_options'),('None','mean','sum','count'), index=1, key="sidebar_agg_plot1")
                     else:
-                        selected_multiaxis2 = st.multiselect(get_text('select_multiple_yaxis_2'), filtered_df.columns)
-                        fig2 = goscatter_plot(filtered_df,x_axis2, selected_multiaxis2, aggfunc=acheck2)
-                        st.plotly_chart(fig2)
-                        st.session_state.fig2 = fig2
-                    
-                    if st.session_state.fig2 is not None:
-                        st.markdown(f"### {get_text('export_chart')}")
-                        col1, col2 = st.columns(2)
-                        with col1:
-                            export_format2 = st.selectbox(get_text('export_format'), ['PNG', 'SVG', 'PDF', 'JPG'], key='export_format_2')
-                        with col2:
-                            st.markdown('<br>', unsafe_allow_html=True)
-                            chart_buffer2 = export_chart(st.session_state.fig2, export_format2)
-                            if chart_buffer2:
-                                st.download_button(
-                                    label=f"{get_text('download')} {export_format2}",
-                                    data=chart_buffer2,
-                                    file_name=f"chart2.{export_format2.lower()}",
-                                    mime=f"image/{export_format2.lower()}" if export_format2 != 'PDF' else "application/pdf"
-                                )
-                    
-                    plot2_text = st.text_area(get_text('text_area_details'), key="Plot2_textarea")
+                        acheck1 = st.radio(get_text('aggregate_options'),('None','count'), index=1, key="sidebar_agg_plot2")
+                    charts = st.sidebar.selectbox(get_text('chart_type'),('default','scatter','bar','pie', 'heatmap','histogram','box','multi_yaxis_scatter'), key="sidebar_chart_plot1")
+                    if plot1 and x_axis1 != y_axis1:
+                        fig = None
+                        try:
+                            if charts=='default':
+                                if filtered_df[x_axis1].nunique() > 100:
+                                    scmodechk1 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio")
+                                    fig = scatter_plot(filtered_df, x_axis1, y_axis1, z_axis1, scmodechk1, aggfunc=acheck1, color=clrchk)
+                                    st.plotly_chart(fig)
+                                    st.session_state.fig1 = fig
+                                else:
+                                    barmodechk1 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio")
+                                    fig = bar_plot(filtered_df, x_axis1, y_axis1, z_axis1, barmodechk1, aggfunc=acheck1, color=clrchk)
+                                    st.plotly_chart(fig)
+                                    st.session_state.fig1 = fig
+                            elif charts =='scatter':
+                                    scmodechk1 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio")
+                                    fig = scatter_plot(filtered_df, x_axis1, y_axis1,z_axis1, scmodechk1, aggfunc=acheck1, color=clrchk)
+                                    st.plotly_chart(fig)
+                                    st.session_state.fig1 = fig
+                            elif charts =='bar':
+                                barmodechk1 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio")
+                                fig = bar_plot(filtered_df, x_axis1, y_axis1, z_axis1, barmodechk1, aggfunc=acheck1, color=clrchk)
+                                st.plotly_chart(fig)
+                                st.session_state.fig1 = fig
+                            elif charts =='pie':
+                                pieaxis = st.radio(get_text('pie_plot_on'),('xaxis','yaxis'), 0, key="pie_axis_radio")
+                                fig = pie_plot(filtered_df, x_axis1, y_axis1, pieaxis, color=clrchk)
+                                st.plotly_chart(fig)
+                                st.session_state.fig1 = fig
+                            elif charts == 'heatmap':
+                                if z_axis1 == get_text('no_none'):
+                                    st.error(get_text('error_zaxis'))
+                                elif is_numeric_dtype(filtered_df[z_axis1]):
+                                    htmap_agg1 = st.sidebar.radio(get_text('aggregate_options_zaxis'),('mean','sum','count'), key="heatmap_agg")
+                                    fig = heatmap_plot(filtered_df, x_axis1, y_axis1, z_axis1, htmap_agg1, color=clrchk)
+                                    st.plotly_chart(fig)
+                                    st.session_state.fig1 = fig
+                                else:
+                                    fig = heatmap_plot(filtered_df, x_axis1, y_axis1, z_axis1, 'count', color=clrchk)
+                                    st.plotly_chart(fig)
+                                    st.session_state.fig1 = fig
+                            elif charts == 'histogram':
+                                histbox = st.radio(get_text('histogram_norm'),('count','percent','probability','density','probability density'), 0, key="hist_norm_radio")
+                                histaxis = st.radio(get_text('histogram_on'),('xaxis','yaxis','x and yaxis'), 0, key="hist_axis_radio")
+                                fig = histogram_plot(filtered_df, x_axis1, y_axis1, histbox, histaxis)
+                                st.plotly_chart(fig)
+                                st.session_state.fig1 = fig
+                            elif charts == 'box':
+                                boxpt = st.radio(get_text('box_plot_points'),('False','all','outliers','suspectedoutliers'), 1, key="box_points_radio")
+                                boxaxis = st.radio(get_text('boxplot_on'),('xaxis','yaxis','x and yaxis'), 0, key="box_axis_radio")
+                                fig = box_plot(filtered_df, x_axis1, y_axis1, boxpt, boxaxis)
+                                st.plotly_chart(fig)
+                                st.session_state.fig1 = fig
+                            else:
+                                selected_multiaxis = st.multiselect(get_text('select_multiple_yaxis'), filtered_df.columns)
+                                fig = goscatter_plot(filtered_df,x_axis1, selected_multiaxis, aggfunc=acheck1)
+                                st.plotly_chart(fig)
+                                st.session_state.fig1 = fig
+                        except Exception as e:
+                            st.error(f"生成图表时出错: {str(e)}")
+                            st.session_state.fig1 = None
+                        
+                        if st.session_state.fig1 is not None:
+                            st.markdown(f"### {get_text('export_chart')}")
+                            col1, col2 = st.columns(2)
+                            with col1:
+                                export_format = st.selectbox(get_text('export_format'), ['PNG', 'SVG', 'PDF', 'JPG'], key='export_format_1')
+                            with col2:
+                                st.markdown('<br>', unsafe_allow_html=True)
+                                try:
+                                    chart_buffer = export_chart(st.session_state.fig1, export_format)
+                                    if chart_buffer:
+                                        st.download_button(
+                                            label=f"{get_text('download')} {export_format}",
+                                            data=chart_buffer,
+                                            file_name=f"chart1.{export_format.lower()}",
+                                            mime=f"image/{export_format.lower()}" if export_format != 'PDF' else "application/pdf"
+                                        )
+                                except Exception as e:
+                                    st.warning(f"导出图表时出错: {str(e)}")
+                        
+                        plot1_text = st.text_area(get_text('text_area_observations'), key="Plot1_textarea")
+                else:
+                    x_axis2 = st.sidebar.selectbox(get_text('select_xaxis_2'),(filtered_df.columns), 1, key="plt2_xaxis")
+                    y_axis2 = st.sidebar.selectbox(get_text('select_yaxis_2'),(filtered_df.columns), 2, key="plt2_yaxis")
+                    z_axis2 = st.sidebar.selectbox(get_text('addn_col_2'),(col_list), key="plt2_zaxis")
+                    if x_axis2 == y_axis2:
+                        st.error(get_text('different_columns'))
+                    plot2 = st.checkbox(get_text('generate_plot_2'), key='Plot2_Generate')
+                    if z_axis2 == get_text('no_none') and is_numeric_dtype(filtered_df[y_axis2]):
+                        acheck2 = st.radio(get_text('aggregate_options_2'),('None','mean','sum','count'), index=1, key="sidebar_agg_plot2")
+                    else:
+                        acheck2 = st.radio(get_text('aggregate_options_2'),('None','count'), index=1, key="sidebar_agg_plot2b")
+                    charts2 = st.sidebar.selectbox(get_text('chart_type_2'),('default','scatter','bar','pie', 'heatmap', 'histogram','box', 'multi_yaxis_scatter'), key="sb_chart_plot2")
+                    if plot2 and x_axis2 != y_axis2:
+                        fig2 = None
+                        try:
+                            if charts2 =='default':
+                                if filtered_df[x_axis2].nunique() > 100:
+                                    scmodechk2 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio2")
+                                    fig2 = scatter_plot(filtered_df, x_axis2, y_axis2, z_axis2, scmodechk2, aggfunc=acheck2, color=clrchk)
+                                    st.plotly_chart(fig2)
+                                    st.session_state.fig2 = fig2
+                                else:
+                                    barmodechk2 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio2")
+                                    fig2 = bar_plot(filtered_df, x_axis2, y_axis2, z_axis2, barmodechk2, aggfunc=acheck2, color=clrchk)
+                                    st.plotly_chart(fig2)
+                                    st.session_state.fig2 = fig2
+                            elif charts2 =='scatter':
+                                    scmodechk2 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio2")
+                                    fig2 = scatter_plot(filtered_df, x_axis2, y_axis2, z_axis2, scmodechk2, aggfunc=acheck2, color=clrchk)
+                                    st.plotly_chart(fig2)
+                                    st.session_state.fig2 = fig2
+                            elif charts2 =='bar':
+                                barmodechk2 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio2")
+                                fig2 = bar_plot(filtered_df, x_axis2, y_axis2, z_axis2, barmodechk2, aggfunc=acheck2, color=clrchk)
+                                st.plotly_chart(fig2)
+                                st.session_state.fig2 = fig2
+                            elif charts2 =='pie':
+                                pieaxis2 = st.radio(get_text('pie_plot_on'),('xaxis','yaxis'), 0, key="pie_axis_radio2")
+                                fig2 = pie_plot(filtered_df, x_axis2, y_axis2, pieaxis2, color=clrchk)
+                                st.plotly_chart(fig2)
+                                st.session_state.fig2 = fig2
+                            elif charts2 == 'heatmap':
+                                if z_axis2 == get_text('no_none'):
+                                    st.error(get_text('error_zaxis'))
+                                elif is_numeric_dtype(filtered_df[z_axis2]):
+                                    htmap_agg2 = st.sidebar.radio(get_text('aggregate_options_zaxis'),('mean','sum','count'), key="heatmap_agg2")
+                                    fig2 = heatmap_plot(filtered_df, x_axis2, y_axis2, z_axis2, htmap_agg2, color=clrchk)
+                                    st.plotly_chart(fig2)
+                                    st.session_state.fig2 = fig2
+                                else:
+                                    fig2 = heatmap_plot(filtered_df, x_axis2, y_axis2, z_axis2, 'count', color=clrchk)
+                                    st.plotly_chart(fig2)
+                                    st.session_state.fig2 = fig2
+                            elif charts2 == 'histogram':
+                                histbox2 = st.radio(get_text('histogram_norm_2'),('count','percent','probability','density','probability density'), 0, key="hist_norm_radio2")
+                                histaxis2 = st.radio(get_text('histogram_on_2'),('xaxis','yaxis','x and yaxis'), 0, key="hist_axis_radio2")
+                                fig2 = histogram_plot(filtered_df, x_axis2, y_axis2, histbox2, histaxis2)
+                                st.plotly_chart(fig2)
+                                st.session_state.fig2 = fig2
+                            elif charts2 == 'box':
+                                boxpt2 = st.radio(get_text('box_plot_points_2'),('False','all','outliers','suspectedoutliers'), 1, key="box_points_radio2")
+                                boxaxis2 = st.radio(get_text('boxplot_on_2'),('xaxis','yaxis','x and yaxis'), 0, key="box_axis_radio2")
+                                fig2 = box_plot(filtered_df, x_axis2, y_axis2, boxpt2, boxaxis2)
+                                st.plotly_chart(fig2)
+                                st.session_state.fig2 = fig2
+                            else:
+                                selected_multiaxis2 = st.multiselect(get_text('select_multiple_yaxis_2'), filtered_df.columns)
+                                fig2 = goscatter_plot(filtered_df,x_axis2, selected_multiaxis2, aggfunc=acheck2)
+                                st.plotly_chart(fig2)
+                                st.session_state.fig2 = fig2
+                        except Exception as e:
+                            st.error(f"生成图表时出错: {str(e)}")
+                            st.session_state.fig2 = None
+                        
+                        if st.session_state.fig2 is not None:
+                            st.markdown(f"### {get_text('export_chart')}")
+                            col1, col2 = st.columns(2)
+                            with col1:
+                                export_format2 = st.selectbox(get_text('export_format'), ['PNG', 'SVG', 'PDF', 'JPG'], key='export_format_2')
+                            with col2:
+                                st.markdown('<br>', unsafe_allow_html=True)
+                                try:
+                                    chart_buffer2 = export_chart(st.session_state.fig2, export_format2)
+                                    if chart_buffer2:
+                                        st.download_button(
+                                            label=f"{get_text('download')} {export_format2}",
+                                            data=chart_buffer2,
+                                            file_name=f"chart2.{export_format2.lower()}",
+                                            mime=f"image/{export_format2.lower()}" if export_format2 != 'PDF' else "application/pdf"
+                                        )
+                                except Exception as e:
+                                    st.warning(f"导出图表时出错: {str(e)}")
+                        
+                        plot2_text = st.text_area(get_text('text_area_details'), key="Plot2_textarea")
         else:
             st.markdown('')
     
