@@ -348,6 +348,58 @@ if 'html_exported' not in st.session_state:
     st.session_state.html_exported = False
 if 'html_content' not in st.session_state:
     st.session_state.html_content = None
+if 'uploaded_file_name' not in st.session_state:
+    st.session_state.uploaded_file_name = None
+if 'uploaded_file_content' not in st.session_state:
+    st.session_state.uploaded_file_content = None
+if 'uploaded_file_type' not in st.session_state:
+    st.session_state.uploaded_file_type = None
+if 'uploaded_file_bytes' not in st.session_state:
+    st.session_state.uploaded_file_bytes = None
+
+def get_file_uploader_css():
+    lang = st.session_state.get('language', 'en')
+    if lang == 'zh':
+        return """
+        <style>
+        div[data-testid="stFileUploaderDropzone"] > div:first-child {
+            visibility: hidden;
+            position: relative;
+        }
+        div[data-testid="stFileUploaderDropzone"] > div:first-child::after {
+            visibility: visible;
+            position: absolute;
+            top: 0;
+            left: 0;
+            content: "拖放文件到此处";
+        }
+        div[data-testid="stFileUploaderDropzone"] button {
+            visibility: hidden;
+            position: relative;
+        }
+        div[data-testid="stFileUploaderDropzone"] button::after {
+            visibility: visible;
+            position: absolute;
+            top: 0;
+            left: 0;
+            content: "浏览文件";
+            background-color: #ff4b4b;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 4px;
+            border: none;
+        }
+        div[data-testid="stFileUploaderDropzone"] button:hover::after {
+            background-color: #ff2b2b;
+        }
+        small[data-testid="stFileUploaderFileSize"] {
+            visibility: hidden;
+            position: relative;
+        }
+        </style>
+        """
+    else:
+        return ""
 
 hide_streamlit_style = """
             <style>
@@ -356,6 +408,7 @@ hide_streamlit_style = """
             </style>
             """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+st.markdown(get_file_uploader_css(), unsafe_allow_html=True)
 
 @st.cache_data(show_spinner=False)
 def convert_date(df):
@@ -636,14 +689,51 @@ def main():
         index=0 if st.session_state.language == 'en' else 1
     )
     if lang == '中文':
-        st.session_state.language = 'zh'
+        if st.session_state.language != 'zh':
+            st.session_state.language = 'zh'
+            st.rerun()
     else:
-        st.session_state.language = 'en'
+        if st.session_state.language != 'en':
+            st.session_state.language = 'en'
+            st.rerun()
     
     df_file = st.sidebar.file_uploader(
         get_text('upload_data'),
         type=['csv', 'xlsx', 'xls', 'json']
     )
+    
+    if df_file is not None:
+        file_name = df_file.name
+        file_bytes = df_file.getvalue()
+        file_name_lower = file_name.lower()
+        if file_name_lower.endswith('.csv'):
+            detected_file_type = 'csv'
+        elif file_name_lower.endswith(('.xlsx', '.xls')):
+            detected_file_type = 'excel'
+        elif file_name_lower.endswith('.json'):
+            detected_file_type = 'json'
+        else:
+            detected_file_type = 'csv'
+        
+        if (st.session_state.uploaded_file_name != file_name or 
+            st.session_state.uploaded_file_type != detected_file_type):
+            st.session_state.uploaded_file_name = file_name
+            st.session_state.uploaded_file_type = detected_file_type
+            st.session_state.uploaded_file_bytes = file_bytes
+            st.session_state.filters = []
+    
+    active_df_file = None
+    active_file_type = None
+    active_file_name = None
+    
+    if df_file is not None:
+        active_df_file = df_file
+        active_file_type = st.session_state.uploaded_file_type
+        active_file_name = st.session_state.uploaded_file_name
+    elif st.session_state.uploaded_file_bytes is not None:
+        active_df_file = io.BytesIO(st.session_state.uploaded_file_bytes)
+        active_file_type = st.session_state.uploaded_file_type
+        active_file_name = st.session_state.uploaded_file_name
     
     page = st.sidebar.radio(
         get_text('go_to'),
@@ -655,18 +745,13 @@ def main():
     filtered_df = None
     rows = 0
     cols = 0
-    file_type = None
     excel_sheets = None
     
-    if df_file is not None:
-        file_name = df_file.name.lower()
-        if file_name.endswith('.csv'):
-            file_type = 'csv'
-        elif file_name.endswith(('.xlsx', '.xls')):
-            file_type = 'excel'
-            excel_sheets = get_excel_sheets(df_file)
-        elif file_name.endswith('.json'):
-            file_type = 'json'
+    if active_df_file is not None:
+        if active_file_type == 'excel':
+            excel_sheets = get_excel_sheets(active_df_file)
+            if hasattr(active_df_file, 'seek'):
+                active_df_file.seek(0)
     
     if page == get_text('getting_started'):
         st.markdown("# " + get_text('welcome'))
@@ -678,13 +763,15 @@ def main():
         st.sidebar.markdown("")
         st.sidebar.markdown("### " + get_text('contact'))
     
-    if df_file is not None:
+    if active_df_file is not None:
         sheet_name = 0
-        if file_type == 'excel' and excel_sheets:
+        if active_file_type == 'excel' and excel_sheets:
             if len(excel_sheets) > 1:
                 sheet_name = st.sidebar.selectbox(get_text('select_sheet'), excel_sheets)
         
-        df_raw, rows, cols = load_dataset(df_file, file_type, sheet_name)
+        if hasattr(active_df_file, 'seek'):
+            active_df_file.seek(0)
+        df_raw, rows, cols = load_dataset(active_df_file, active_file_type, sheet_name)
         
         if page == get_text('dataset_stats'):
             render_filter_controls(df_raw, 'stats')
@@ -1010,13 +1097,8 @@ def main():
         else:
             st.markdown('')
     
-    with st.sidebar:
-        st.markdown("---")
-        st.markdown(f"### {get_text('export_page')}")
-        
-        if st.button(get_text('download_html'), key='export_page_btn'):
-            try:
-                current_html = f"""
+    def generate_html_export():
+        current_html = f"""
 <!DOCTYPE html>
 <html lang="{st.session_state.language}">
 <head>
@@ -1097,50 +1179,50 @@ def main():
             <strong>{get_text('language')}:</strong> {'中文' if st.session_state.language == 'zh' else 'English'}
         </div>
 """
-                
-                if df_raw is not None:
-                    current_html += f"""
+        
+        if df_raw is not None:
+            current_html += f"""
         <h2>{get_text('dataset_stats')}</h2>
         <div class="info-box">
             <strong>{get_text('num_records')}:</strong> {rows}<br>
 """
-                    if st.session_state.filters:
-                        current_html += f"""
+            if st.session_state.filters:
+                current_html += f"""
             <strong>{get_text('filter_applied')}:</strong><br>
 """
-                        for i, f in enumerate(st.session_state.filters):
-                            current_html += f"""
+                for i, f in enumerate(st.session_state.filters):
+                    current_html += f"""
             <div class="filter-item">{i+1}. {f['column']} - {f['operator']} - {f.get('value', '')}</div>
 """
-                    current_html += """
+            current_html += """
         </div>
 """
-                
-                if is_valid_dataframe(filtered_df):
-                    current_html += f"""
+        
+        if is_valid_dataframe(filtered_df):
+            current_html += f"""
         <h3>{get_text('few_rows')}</h3>
         <table>
             <thead>
                 <tr>
 """
-                    for col in filtered_df.columns:
-                        current_html += f"<th>{col}</th>"
-                    current_html += """
+            for col in filtered_df.columns:
+                current_html += f"<th>{col}</th>"
+            current_html += """
                 </tr>
             </thead>
             <tbody>
 """
-                    for idx, row in filtered_df.head(10).iterrows():
-                        current_html += "<tr>"
-                        for col in filtered_df.columns:
-                            current_html += f"<td>{row[col]}</td>"
-                        current_html += "</tr>"
-                    current_html += """
+            for idx, row in filtered_df.head(10).iterrows():
+                current_html += "<tr>"
+                for col in filtered_df.columns:
+                    current_html += f"<td>{row[col]}</td>"
+                current_html += "</tr>"
+            current_html += """
             </tbody>
         </table>
 """
-                
-                current_html += f"""
+        
+        current_html += f"""
         <div class="footer">
             <p>Generated by vizdxp - Open Source Visualization Tool</p>
             <p>Contact: vizdxp@gmail.com</p>
@@ -1149,19 +1231,23 @@ def main():
 </body>
 </html>
 """
-                st.session_state.html_content = current_html
-                st.session_state.html_exported = True
-                st.success(get_text('html_generated'))
-            except Exception as e:
-                st.error(f"Error generating HTML: {str(e)}")
+        return current_html
+
+    with st.sidebar:
+        st.markdown("---")
+        st.markdown(f"### {get_text('export_page')}")
         
-        if st.session_state.html_exported and st.session_state.html_content:
+        try:
+            html_content = generate_html_export()
             st.download_button(
                 label=get_text('download_html'),
-                data=st.session_state.html_content,
+                data=html_content,
                 file_name='vizdxp_export.html',
-                mime='text/html'
+                mime='text/html',
+                key='export_page_btn'
             )
+        except Exception as e:
+            st.error(f"Error generating HTML: {str(e)}")
 
 #if __name__ == "__main__":
 main()
