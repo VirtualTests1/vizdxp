@@ -27,6 +27,142 @@ local_css(target_css)
 
 st.markdown('<style>div.Widget.row-widget.stRadio> div{flex-direction:row;}</style>', unsafe_allow_html=True)
 
+OPTION_TRANSLATIONS = {
+    'en': {
+        'agg_none': 'None',
+        'agg_mean': 'Mean',
+        'agg_sum': 'Sum',
+        'agg_count': 'Count',
+        'scatter_markers': 'Markers',
+        'scatter_lines': 'Lines',
+        'scatter_markers_lines': 'Markers+Lines',
+        'bar_relative': 'Relative',
+        'bar_stack': 'Stack',
+        'bar_group': 'Group',
+        'bar_overlay': 'Overlay',
+        'pie_xaxis': 'X-axis',
+        'pie_yaxis': 'Y-axis',
+        'hist_count': 'Count',
+        'hist_percent': 'Percent',
+        'hist_probability': 'Probability',
+        'hist_density': 'Density',
+        'hist_prob_density': 'Probability Density',
+        'hist_xaxis': 'X-axis',
+        'hist_yaxis': 'Y-axis',
+        'hist_both': 'X and Y-axis',
+        'box_false': 'None',
+        'box_all': 'All',
+        'box_outliers': 'Outliers',
+        'box_suspected': 'Suspected Outliers',
+        'chart_default': 'Default',
+        'chart_scatter': 'Scatter',
+        'chart_bar': 'Bar',
+        'chart_pie': 'Pie',
+        'chart_heatmap': 'Heatmap',
+        'chart_histogram': 'Histogram',
+        'chart_box': 'Box',
+        'chart_multi': 'Multi Y-axis Scatter',
+    },
+    'zh': {
+        'agg_none': '无',
+        'agg_mean': '平均值',
+        'agg_sum': '求和',
+        'agg_count': '计数',
+        'scatter_markers': '标记点',
+        'scatter_lines': '线条',
+        'scatter_markers_lines': '标记点+线条',
+        'bar_relative': '相对',
+        'bar_stack': '堆叠',
+        'bar_group': '分组',
+        'bar_overlay': '覆盖',
+        'pie_xaxis': 'X轴',
+        'pie_yaxis': 'Y轴',
+        'hist_count': '计数',
+        'hist_percent': '百分比',
+        'hist_probability': '概率',
+        'hist_density': '密度',
+        'hist_prob_density': '概率密度',
+        'hist_xaxis': 'X轴',
+        'hist_yaxis': 'Y轴',
+        'hist_both': 'X和Y轴',
+        'box_false': '无',
+        'box_all': '全部',
+        'box_outliers': '异常值',
+        'box_suspected': '疑似异常值',
+        'chart_default': '默认',
+        'chart_scatter': '散点图',
+        'chart_bar': '柱状图',
+        'chart_pie': '饼图',
+        'chart_heatmap': '热力图',
+        'chart_histogram': '直方图',
+        'chart_box': '箱线图',
+        'chart_multi': '多Y轴散点图',
+    }
+}
+
+AGG_VALUE_MAP = {
+    'agg_none': 'None',
+    'agg_mean': 'mean',
+    'agg_sum': 'sum',
+    'agg_count': 'count',
+}
+
+SCATTER_MODE_MAP = {
+    'scatter_markers': 'markers',
+    'scatter_lines': 'lines',
+    'scatter_markers_lines': 'markers+lines',
+}
+
+BAR_MODE_MAP = {
+    'bar_relative': 'relative',
+    'bar_stack': 'stack',
+    'bar_group': 'group',
+    'bar_overlay': 'overlay',
+}
+
+PIE_AXIS_MAP = {
+    'pie_xaxis': 'xaxis',
+    'pie_yaxis': 'yaxis',
+}
+
+HIST_NORM_MAP = {
+    'hist_count': 'count',
+    'hist_percent': 'percent',
+    'hist_probability': 'probability',
+    'hist_density': 'density',
+    'hist_prob_density': 'probability density',
+}
+
+HIST_AXIS_MAP = {
+    'hist_xaxis': 'xaxis',
+    'hist_yaxis': 'yaxis',
+    'hist_both': 'x and yaxis',
+}
+
+BOX_POINTS_MAP = {
+    'box_false': 'False',
+    'box_all': 'all',
+    'box_outliers': 'outliers',
+    'box_suspected': 'suspectedoutliers',
+}
+
+BOX_AXIS_MAP = {
+    'hist_xaxis': 'xaxis',
+    'hist_yaxis': 'yaxis',
+    'hist_both': 'x and yaxis',
+}
+
+CHART_TYPE_MAP = {
+    'chart_default': 'default',
+    'chart_scatter': 'scatter',
+    'chart_bar': 'bar',
+    'chart_pie': 'pie',
+    'chart_heatmap': 'heatmap',
+    'chart_histogram': 'histogram',
+    'chart_box': 'box',
+    'chart_multi': 'multi_yaxis_scatter',
+}
+
 TRANSLATIONS = {
     'en': {
         'upload_data': 'Upload data in csv, excel or json format',
@@ -88,6 +224,7 @@ TRANSLATIONS = {
         'filter_value': 'Value',
         'add_filter': 'Add Filter',
         'clear_filters': 'Clear Filters',
+        'delete_filter': 'Delete Filter',
         'no_none': 'None',
         'equals': 'Equals',
         'not_equals': 'Not Equals',
@@ -102,6 +239,11 @@ TRANSLATIONS = {
         'download': 'Download',
         'select_sheet': 'Select Excel Sheet',
         'filter_applied': 'Filters Applied',
+        'no_data': 'No data available after filtering. Please adjust your filters.',
+        'original_records': 'Original records',
+        'delete': 'Delete',
+        'download_html': 'Download HTML',
+        'html_generated': 'HTML page generated successfully! Click below to download.',
     },
     'zh': {
         'upload_data': '上传CSV、Excel或JSON格式的数据',
@@ -163,6 +305,7 @@ TRANSLATIONS = {
         'filter_value': '值',
         'add_filter': '添加筛选',
         'clear_filters': '清除筛选',
+        'delete_filter': '删除筛选',
         'no_none': '无',
         'equals': '等于',
         'not_equals': '不等于',
@@ -177,12 +320,21 @@ TRANSLATIONS = {
         'download': '下载',
         'select_sheet': '选择Excel工作表',
         'filter_applied': '已应用筛选',
+        'no_data': '筛选后无可用数据，请调整筛选条件。',
+        'original_records': '原始记录数',
+        'delete': '删除',
+        'download_html': '下载HTML',
+        'html_generated': 'HTML页面已成功生成！点击下方下载。',
     }
 }
 
 def get_text(key):
     lang = st.session_state.get('language', 'en')
     return TRANSLATIONS[lang].get(key, key)
+
+def get_option_text(key):
+    lang = st.session_state.get('language', 'en')
+    return OPTION_TRANSLATIONS[lang].get(key, key)
 
 if 'language' not in st.session_state:
     st.session_state.language = 'en'
@@ -192,6 +344,10 @@ if 'fig1' not in st.session_state:
     st.session_state.fig1 = None
 if 'fig2' not in st.session_state:
     st.session_state.fig2 = None
+if 'html_exported' not in st.session_state:
+    st.session_state.html_exported = False
+if 'html_content' not in st.session_state:
+    st.session_state.html_content = None
 
 hide_streamlit_style = """
             <style>
@@ -375,10 +531,100 @@ def apply_filters(df, filters, valid_columns=None):
     
     return filtered_df
 
-def generate_download_link(html_content, filename='page.html'):
-    b64 = base64.b64encode(html_content.encode()).decode()
-    href = f'<a href="data:text/html;base64,{b64}" download="{filename}">{get_text("download")}</a>'
-    return href
+def get_option_list(option_keys, value_map):
+    lang = st.session_state.get('language', 'en')
+    options = []
+    for key in option_keys:
+        display = OPTION_TRANSLATIONS[lang].get(key, key)
+        options.append((display, value_map[key]))
+    return options
+
+def get_display_options(option_keys, value_map):
+    lang = st.session_state.get('language', 'en')
+    display_to_value = {}
+    value_to_display = {}
+    for key in option_keys:
+        display = OPTION_TRANSLATIONS[lang].get(key, key)
+        value = value_map[key]
+        display_to_value[display] = value
+        value_to_display[value] = display
+    return display_to_value, value_to_display
+
+def render_filter_controls(df_raw, key_prefix):
+    if not is_valid_dataframe(df_raw):
+        return
+    
+    with st.expander(get_text('data_filter'), expanded=False):
+        col1, col2, col3, col4 = st.columns(4)
+        
+        with col1:
+            filter_col = st.selectbox(get_text('filter_column'), [''] + list(df_raw.columns), key=f'filter_col_{key_prefix}')
+        
+        operators = [
+            ('', ''),
+            ('equals', get_text('equals')),
+            ('not_equals', get_text('not_equals')),
+            ('greater_than', get_text('greater_than')),
+            ('less_than', get_text('less_than')),
+            ('greater_equal', get_text('greater_equal')),
+            ('less_equal', get_text('less_equal')),
+            ('contains', get_text('contains')),
+            ('not_contains', get_text('not_contains')),
+            ('is_null', get_text('is_null')),
+            ('is_not_null', get_text('is_not_null')),
+        ]
+        
+        with col2:
+            filter_op = st.selectbox(
+                get_text('filter_operator'),
+                [op[1] for op in operators],
+                key=f'filter_op_{key_prefix}'
+            )
+        
+        op_map = {op[1]: op[0] for op in operators}
+        actual_op = op_map.get(filter_op, '')
+        
+        needs_value = actual_op not in ['', 'is_null', 'is_not_null']
+        
+        with col3:
+            if needs_value and filter_col:
+                if is_numeric_dtype(df_raw[filter_col]):
+                    filter_val = st.number_input(get_text('filter_value'), key=f'filter_val_{key_prefix}', value=0.0)
+                else:
+                    filter_val = st.text_input(get_text('filter_value'), key=f'filter_val_{key_prefix}')
+            else:
+                filter_val = st.text_input(get_text('filter_value'), key=f'filter_val_{key_prefix}_disabled', disabled=True)
+        
+        with col4:
+            st.markdown('<br>', unsafe_allow_html=True)
+            if st.button(get_text('add_filter'), key=f'add_filter_{key_prefix}'):
+                if filter_col and actual_op:
+                    st.session_state.filters.append({
+                        'column': filter_col,
+                        'operator': actual_op,
+                        'value': filter_val if needs_value else ''
+                    })
+                    st.rerun()
+        
+        if st.session_state.filters:
+            st.markdown(f"**{get_text('filter_applied')}:**")
+            for i, f in enumerate(st.session_state.filters):
+                col_a, col_b = st.columns([4, 1])
+                with col_a:
+                    op_display = None
+                    for op in operators:
+                        if op[0] == f['operator']:
+                            op_display = op[1]
+                            break
+                    st.write(f"{i+1}. {f['column']} - {op_display or f['operator']} - {f.get('value', '')}")
+                with col_b:
+                    if st.button(get_text('delete'), key=f'del_filter_{key_prefix}_{i}'):
+                        st.session_state.filters.pop(i)
+                        st.rerun()
+        
+        if st.button(get_text('clear_filters'), key=f'clear_filters_{key_prefix}'):
+            st.session_state.filters = []
+            st.rerun()
 
 def main():
     prodheader = "<div><span class='fontteal'><span class='bold'>vizdxp</span></div>"
@@ -441,73 +687,14 @@ def main():
         df_raw, rows, cols = load_dataset(df_file, file_type, sheet_name)
         
         if page == get_text('dataset_stats'):
-            with st.expander(get_text('data_filter'), expanded=False):
-                col1, col2, col3, col4 = st.columns(4)
-                
-                with col1:
-                    filter_col = st.selectbox(get_text('filter_column'), [''] + list(df_raw.columns), key='filter_col_stats')
-                
-                operators = [
-                    ('', ''),
-                    ('equals', get_text('equals')),
-                    ('not_equals', get_text('not_equals')),
-                    ('greater_than', get_text('greater_than')),
-                    ('less_than', get_text('less_than')),
-                    ('greater_equal', get_text('greater_equal')),
-                    ('less_equal', get_text('less_equal')),
-                    ('contains', get_text('contains')),
-                    ('not_contains', get_text('not_contains')),
-                    ('is_null', get_text('is_null')),
-                    ('is_not_null', get_text('is_not_null')),
-                ]
-                
-                with col2:
-                    filter_op = st.selectbox(
-                        get_text('filter_operator'),
-                        [op[1] for op in operators],
-                        key='filter_op_stats'
-                    )
-                
-                op_map = {op[1]: op[0] for op in operators}
-                actual_op = op_map.get(filter_op, '')
-                
-                needs_value = actual_op not in ['', 'is_null', 'is_not_null']
-                
-                with col3:
-                    if needs_value and filter_col:
-                        if is_numeric_dtype(df_raw[filter_col]):
-                            filter_val = st.number_input(get_text('filter_value'), key='filter_val_stats', value=0.0)
-                        else:
-                            filter_val = st.text_input(get_text('filter_value'), key='filter_val_stats')
-                    else:
-                        filter_val = st.text_input(get_text('filter_value'), key='filter_val_stats_disabled', disabled=True)
-                
-                with col4:
-                    st.markdown('<br>', unsafe_allow_html=True)
-                    if st.button(get_text('add_filter'), key='add_filter_stats'):
-                        if filter_col and actual_op:
-                            st.session_state.filters.append({
-                                'column': filter_col,
-                                'operator': actual_op,
-                                'value': filter_val if needs_value else ''
-                            })
-                            st.rerun()
-                
-                if st.button(get_text('clear_filters'), key='clear_filters_stats'):
-                    st.session_state.filters = []
-                    st.rerun()
-                
-                if st.session_state.filters:
-                    st.markdown(f"**{get_text('filter_applied')}:**")
-                    for i, f in enumerate(st.session_state.filters):
-                        st.write(f"{i+1}. {f['column']} - {f['operator']} - {f.get('value', '')}")
+            render_filter_controls(df_raw, 'stats')
             
             filtered_df = apply_filters(df_raw, st.session_state.filters)
             
             st.markdown("# " + get_text('dataset_stats') + ".")
             
             if is_valid_dataframe(filtered_df):
-                st.markdown(f"- {get_text('num_records')}: **{filtered_df.shape[0]}** (原始: {rows})")
+                st.markdown(f"- {get_text('num_records')}: **{filtered_df.shape[0]}** ({get_text('original_records')}: {rows})")
                 st.markdown("<style>p{color:#008ae6;}</style>", unsafe_allow_html=True)
                 st.markdown('**' + get_text('few_rows') + '**', unsafe_allow_html=True)
                 st.write(filtered_df.astype('object').head(5))
@@ -519,128 +706,105 @@ def main():
                     except Exception as e:
                         st.warning("无法生成统计信息：数据格式可能不正确。")
             else:
-                st.warning("筛选后的数据为空或无效，请调整筛选条件。")
-                st.markdown(f"- 原始数据记录数: **{rows}**")
+                st.warning(get_text('no_data'))
+                st.markdown(f"- {get_text('original_records')}: **{rows}**")
         
         elif page == get_text('visual_data_explorer'):
-            with st.expander(get_text('data_filter'), expanded=False):
-                col1, col2, col3, col4 = st.columns(4)
-                
-                with col1:
-                    filter_col = st.selectbox(get_text('filter_column'), [''] + list(df_raw.columns), key='filter_col_viz')
-                
-                operators = [
-                    ('', ''),
-                    ('equals', get_text('equals')),
-                    ('not_equals', get_text('not_equals')),
-                    ('greater_than', get_text('greater_than')),
-                    ('less_than', get_text('less_than')),
-                    ('greater_equal', get_text('greater_equal')),
-                    ('less_equal', get_text('less_equal')),
-                    ('contains', get_text('contains')),
-                    ('not_contains', get_text('not_contains')),
-                    ('is_null', get_text('is_null')),
-                    ('is_not_null', get_text('is_not_null')),
-                ]
-                
-                with col2:
-                    filter_op = st.selectbox(
-                        get_text('filter_operator'),
-                        [op[1] for op in operators],
-                        key='filter_op_viz'
-                    )
-                
-                op_map = {op[1]: op[0] for op in operators}
-                actual_op = op_map.get(filter_op, '')
-                
-                needs_value = actual_op not in ['', 'is_null', 'is_not_null']
-                
-                with col3:
-                    if needs_value and filter_col:
-                        if is_numeric_dtype(df_raw[filter_col]):
-                            filter_val = st.number_input(get_text('filter_value'), key='filter_val_viz', value=0.0)
-                        else:
-                            filter_val = st.text_input(get_text('filter_value'), key='filter_val_viz')
-                    else:
-                        filter_val = st.text_input(get_text('filter_value'), key='filter_val_viz_disabled', disabled=True)
-                
-                with col4:
-                    st.markdown('<br>', unsafe_allow_html=True)
-                    if st.button(get_text('add_filter'), key='add_filter_viz'):
-                        if filter_col and actual_op:
-                            st.session_state.filters.append({
-                                'column': filter_col,
-                                'operator': actual_op,
-                                'value': filter_val if needs_value else ''
-                            })
-                            st.rerun()
-                
-                if st.button(get_text('clear_filters'), key='clear_filters_viz'):
-                    st.session_state.filters = []
-                    st.rerun()
-                
-                if st.session_state.filters:
-                    st.markdown(f"**{get_text('filter_applied')}:**")
-                    for i, f in enumerate(st.session_state.filters):
-                        st.write(f"{i+1}. {f['column']} - {f['operator']} - {f.get('value', '')}")
+            render_filter_controls(df_raw, 'viz')
             
             filtered_df = apply_filters(df_raw, st.session_state.filters)
             filtered_df = convert_date(filtered_df)
             process_date(filtered_df)
             filtered_df = fillna_values(filtered_df)
             
-            clrchk = st.sidebar.selectbox(get_text('color_palette'),('Viridis','Cividis','Inferno', 'Plasma', 'Electric', 'Rainbow', 'Sunset','Purpor','Teal','Dense', 'Deep','Speed'))
+            color_palettes = ('Viridis','Cividis','Inferno', 'Plasma', 'Electric', 'Rainbow', 'Sunset','Purpor','Teal','Dense', 'Deep','Speed')
+            clrchk = st.sidebar.selectbox(get_text('color_palette'), color_palettes)
             viz_page = st.sidebar.radio(get_text('lets_do'),(get_text('plot_1'), get_text('plot_2')), key="plot_selection")
             st.markdown("# " + get_text('visual_data_explorer_title'))
             
             if not is_valid_dataframe(filtered_df):
-                st.warning("筛选后的数据为空或无效，请调整筛选条件。")
-                st.markdown(f"- 原始数据记录数: **{rows}**")
+                st.warning(get_text('no_data'))
+                st.markdown(f"- {get_text('original_records')}: **{rows}**")
             else:
                 if st.session_state.filters:
-                    st.info(f"{get_text('filter_applied')}: {filtered_df.shape[0]} 行 (原始: {rows} 行)")
+                    st.info(f"{get_text('filter_applied')}: {filtered_df.shape[0]} 行 ({get_text('original_records')}: {rows} 行)")
                 
                 col_list = list(filtered_df.columns)
                 col_list.insert(0, get_text('no_none'))
+                
+                agg_options_full = list(AGG_VALUE_MAP.keys())
+                agg_options_limited = ['agg_none', 'agg_count']
+                
+                scatter_mode_options = list(SCATTER_MODE_MAP.keys())
+                bar_mode_options = list(BAR_MODE_MAP.keys())
+                pie_axis_options = list(PIE_AXIS_MAP.keys())
+                hist_norm_options = list(HIST_NORM_MAP.keys())
+                hist_axis_options = list(HIST_AXIS_MAP.keys())
+                box_points_options = list(BOX_POINTS_MAP.keys())
+                chart_type_options = list(CHART_TYPE_MAP.keys())
                 
                 if viz_page == get_text('plot_1'):
                     x_axis1 = st.sidebar.selectbox(get_text('select_xaxis'), (filtered_df.columns), 1)
                     y_axis1 = st.sidebar.selectbox(get_text('select_yaxis'), (filtered_df.columns), 2)
                     z_axis1 = st.sidebar.selectbox(get_text('addn_col'), (col_list))
+                    
                     if x_axis1 == y_axis1:
                         st.error(get_text('different_columns'))
+                    
                     plot1 = st.checkbox(get_text('generate_plot_1'), key='Plot1_Generate')
-                    if z_axis1 == get_text('no_none') and is_numeric_dtype(filtered_df[y_axis1]):
-                        acheck1 = st.radio(get_text('aggregate_options'),('None','mean','sum','count'), index=1, key="sidebar_agg_plot1")
+                    
+                    z_is_none = z_axis1 == get_text('no_none')
+                    y_is_numeric = is_numeric_dtype(filtered_df[y_axis1])
+                    
+                    if z_is_none and y_is_numeric:
+                        agg_display_list = [get_option_text(k) for k in agg_options_full]
+                        agg_selected_display = st.radio(get_text('aggregate_options'), agg_display_list, index=1, key="sidebar_agg_plot1")
+                        acheck1 = AGG_VALUE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == agg_selected_display][0]]
                     else:
-                        acheck1 = st.radio(get_text('aggregate_options'),('None','count'), index=1, key="sidebar_agg_plot2")
-                    charts = st.sidebar.selectbox(get_text('chart_type'),('default','scatter','bar','pie', 'heatmap','histogram','box','multi_yaxis_scatter'), key="sidebar_chart_plot1")
+                        agg_display_list = [get_option_text(k) for k in agg_options_limited]
+                        agg_selected_display = st.radio(get_text('aggregate_options'), agg_display_list, index=1, key="sidebar_agg_plot2")
+                        acheck1 = AGG_VALUE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == agg_selected_display][0]]
+                    
+                    chart_display_list = [get_option_text(k) for k in chart_type_options]
+                    chart_selected_display = st.sidebar.selectbox(get_text('chart_type'), chart_display_list, key="sidebar_chart_plot1")
+                    charts = CHART_TYPE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == chart_selected_display][0]]
+                    
                     if plot1 and x_axis1 != y_axis1:
                         fig = None
                         try:
                             if charts=='default':
                                 if filtered_df[x_axis1].nunique() > 100:
-                                    scmodechk1 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio")
+                                    scatter_display_list = [get_option_text(k) for k in scatter_mode_options]
+                                    scatter_selected_display = st.radio(get_text('scatter_mode'), scatter_display_list, 0, key="scatter_m_radio")
+                                    scmodechk1 = SCATTER_MODE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == scatter_selected_display][0]]
                                     fig = scatter_plot(filtered_df, x_axis1, y_axis1, z_axis1, scmodechk1, aggfunc=acheck1, color=clrchk)
                                     st.plotly_chart(fig)
                                     st.session_state.fig1 = fig
                                 else:
-                                    barmodechk1 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio")
+                                    bar_display_list = [get_option_text(k) for k in bar_mode_options]
+                                    bar_selected_display = st.radio(get_text('bar_mode'), bar_display_list, key="bar_mode_radio")
+                                    barmodechk1 = BAR_MODE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == bar_selected_display][0]]
                                     fig = bar_plot(filtered_df, x_axis1, y_axis1, z_axis1, barmodechk1, aggfunc=acheck1, color=clrchk)
                                     st.plotly_chart(fig)
                                     st.session_state.fig1 = fig
                             elif charts =='scatter':
-                                    scmodechk1 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio")
+                                    scatter_display_list = [get_option_text(k) for k in scatter_mode_options]
+                                    scatter_selected_display = st.radio(get_text('scatter_mode'), scatter_display_list, 0, key="scatter_m_radio")
+                                    scmodechk1 = SCATTER_MODE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == scatter_selected_display][0]]
                                     fig = scatter_plot(filtered_df, x_axis1, y_axis1,z_axis1, scmodechk1, aggfunc=acheck1, color=clrchk)
                                     st.plotly_chart(fig)
                                     st.session_state.fig1 = fig
                             elif charts =='bar':
-                                barmodechk1 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio")
+                                bar_display_list = [get_option_text(k) for k in bar_mode_options]
+                                bar_selected_display = st.radio(get_text('bar_mode'), bar_display_list, key="bar_mode_radio")
+                                barmodechk1 = BAR_MODE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == bar_selected_display][0]]
                                 fig = bar_plot(filtered_df, x_axis1, y_axis1, z_axis1, barmodechk1, aggfunc=acheck1, color=clrchk)
                                 st.plotly_chart(fig)
                                 st.session_state.fig1 = fig
                             elif charts =='pie':
-                                pieaxis = st.radio(get_text('pie_plot_on'),('xaxis','yaxis'), 0, key="pie_axis_radio")
+                                pie_display_list = [get_option_text(k) for k in pie_axis_options]
+                                pie_selected_display = st.radio(get_text('pie_plot_on'), pie_display_list, 0, key="pie_axis_radio")
+                                pieaxis = PIE_AXIS_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == pie_selected_display][0]]
                                 fig = pie_plot(filtered_df, x_axis1, y_axis1, pieaxis, color=clrchk)
                                 st.plotly_chart(fig)
                                 st.session_state.fig1 = fig
@@ -648,7 +812,9 @@ def main():
                                 if z_axis1 == get_text('no_none'):
                                     st.error(get_text('error_zaxis'))
                                 elif is_numeric_dtype(filtered_df[z_axis1]):
-                                    htmap_agg1 = st.sidebar.radio(get_text('aggregate_options_zaxis'),('mean','sum','count'), key="heatmap_agg")
+                                    htmap_display_list = [get_option_text(k) for k in ['agg_mean', 'agg_sum', 'agg_count']]
+                                    htmap_selected_display = st.sidebar.radio(get_text('aggregate_options_zaxis'), htmap_display_list, key="heatmap_agg")
+                                    htmap_agg1 = AGG_VALUE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == htmap_selected_display][0]]
                                     fig = heatmap_plot(filtered_df, x_axis1, y_axis1, z_axis1, htmap_agg1, color=clrchk)
                                     st.plotly_chart(fig)
                                     st.session_state.fig1 = fig
@@ -657,14 +823,26 @@ def main():
                                     st.plotly_chart(fig)
                                     st.session_state.fig1 = fig
                             elif charts == 'histogram':
-                                histbox = st.radio(get_text('histogram_norm'),('count','percent','probability','density','probability density'), 0, key="hist_norm_radio")
-                                histaxis = st.radio(get_text('histogram_on'),('xaxis','yaxis','x and yaxis'), 0, key="hist_axis_radio")
+                                hist_norm_display_list = [get_option_text(k) for k in hist_norm_options]
+                                hist_norm_selected_display = st.radio(get_text('histogram_norm'), hist_norm_display_list, 0, key="hist_norm_radio")
+                                histbox = HIST_NORM_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == hist_norm_selected_display][0]]
+                                
+                                hist_axis_display_list = [get_option_text(k) for k in hist_axis_options]
+                                hist_axis_selected_display = st.radio(get_text('histogram_on'), hist_axis_display_list, 0, key="hist_axis_radio")
+                                histaxis = HIST_AXIS_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == hist_axis_selected_display][0]]
+                                
                                 fig = histogram_plot(filtered_df, x_axis1, y_axis1, histbox, histaxis)
                                 st.plotly_chart(fig)
                                 st.session_state.fig1 = fig
                             elif charts == 'box':
-                                boxpt = st.radio(get_text('box_plot_points'),('False','all','outliers','suspectedoutliers'), 1, key="box_points_radio")
-                                boxaxis = st.radio(get_text('boxplot_on'),('xaxis','yaxis','x and yaxis'), 0, key="box_axis_radio")
+                                box_points_display_list = [get_option_text(k) for k in box_points_options]
+                                box_points_selected_display = st.radio(get_text('box_plot_points'), box_points_display_list, 1, key="box_points_radio")
+                                boxpt = BOX_POINTS_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == box_points_selected_display][0]]
+                                
+                                box_axis_display_list = [get_option_text(k) for k in hist_axis_options]
+                                box_axis_selected_display = st.radio(get_text('boxplot_on'), box_axis_display_list, 0, key="box_axis_radio")
+                                boxaxis = HIST_AXIS_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == box_axis_selected_display][0]]
+                                
                                 fig = box_plot(filtered_df, x_axis1, y_axis1, boxpt, boxaxis)
                                 st.plotly_chart(fig)
                                 st.session_state.fig1 = fig
@@ -701,40 +879,64 @@ def main():
                     x_axis2 = st.sidebar.selectbox(get_text('select_xaxis_2'),(filtered_df.columns), 1, key="plt2_xaxis")
                     y_axis2 = st.sidebar.selectbox(get_text('select_yaxis_2'),(filtered_df.columns), 2, key="plt2_yaxis")
                     z_axis2 = st.sidebar.selectbox(get_text('addn_col_2'),(col_list), key="plt2_zaxis")
+                    
                     if x_axis2 == y_axis2:
                         st.error(get_text('different_columns'))
+                    
                     plot2 = st.checkbox(get_text('generate_plot_2'), key='Plot2_Generate')
-                    if z_axis2 == get_text('no_none') and is_numeric_dtype(filtered_df[y_axis2]):
-                        acheck2 = st.radio(get_text('aggregate_options_2'),('None','mean','sum','count'), index=1, key="sidebar_agg_plot2")
+                    
+                    z_is_none = z_axis2 == get_text('no_none')
+                    y_is_numeric = is_numeric_dtype(filtered_df[y_axis2])
+                    
+                    if z_is_none and y_is_numeric:
+                        agg_display_list = [get_option_text(k) for k in agg_options_full]
+                        agg_selected_display = st.radio(get_text('aggregate_options_2'), agg_display_list, index=1, key="sidebar_agg_plot2")
+                        acheck2 = AGG_VALUE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == agg_selected_display][0]]
                     else:
-                        acheck2 = st.radio(get_text('aggregate_options_2'),('None','count'), index=1, key="sidebar_agg_plot2b")
-                    charts2 = st.sidebar.selectbox(get_text('chart_type_2'),('default','scatter','bar','pie', 'heatmap', 'histogram','box', 'multi_yaxis_scatter'), key="sb_chart_plot2")
+                        agg_display_list = [get_option_text(k) for k in agg_options_limited]
+                        agg_selected_display = st.radio(get_text('aggregate_options_2'), agg_display_list, index=1, key="sidebar_agg_plot2b")
+                        acheck2 = AGG_VALUE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == agg_selected_display][0]]
+                    
+                    chart_display_list = [get_option_text(k) for k in chart_type_options]
+                    chart_selected_display = st.sidebar.selectbox(get_text('chart_type_2'), chart_display_list, key="sb_chart_plot2")
+                    charts2 = CHART_TYPE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == chart_selected_display][0]]
+                    
                     if plot2 and x_axis2 != y_axis2:
                         fig2 = None
                         try:
                             if charts2 =='default':
                                 if filtered_df[x_axis2].nunique() > 100:
-                                    scmodechk2 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio2")
+                                    scatter_display_list = [get_option_text(k) for k in scatter_mode_options]
+                                    scatter_selected_display = st.radio(get_text('scatter_mode'), scatter_display_list, 0, key="scatter_m_radio2")
+                                    scmodechk2 = SCATTER_MODE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == scatter_selected_display][0]]
                                     fig2 = scatter_plot(filtered_df, x_axis2, y_axis2, z_axis2, scmodechk2, aggfunc=acheck2, color=clrchk)
                                     st.plotly_chart(fig2)
                                     st.session_state.fig2 = fig2
                                 else:
-                                    barmodechk2 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio2")
+                                    bar_display_list = [get_option_text(k) for k in bar_mode_options]
+                                    bar_selected_display = st.radio(get_text('bar_mode'), bar_display_list, key="bar_mode_radio2")
+                                    barmodechk2 = BAR_MODE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == bar_selected_display][0]]
                                     fig2 = bar_plot(filtered_df, x_axis2, y_axis2, z_axis2, barmodechk2, aggfunc=acheck2, color=clrchk)
                                     st.plotly_chart(fig2)
                                     st.session_state.fig2 = fig2
                             elif charts2 =='scatter':
-                                    scmodechk2 = st.radio(get_text('scatter_mode'),('markers','markers+lines','lines'), 0, key="scatter_m_radio2")
+                                    scatter_display_list = [get_option_text(k) for k in scatter_mode_options]
+                                    scatter_selected_display = st.radio(get_text('scatter_mode'), scatter_display_list, 0, key="scatter_m_radio2")
+                                    scmodechk2 = SCATTER_MODE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == scatter_selected_display][0]]
                                     fig2 = scatter_plot(filtered_df, x_axis2, y_axis2, z_axis2, scmodechk2, aggfunc=acheck2, color=clrchk)
                                     st.plotly_chart(fig2)
                                     st.session_state.fig2 = fig2
                             elif charts2 =='bar':
-                                barmodechk2 = st.radio(get_text('bar_mode'),('relative','stack','group','overlay'), key="bar_mode_radio2")
+                                bar_display_list = [get_option_text(k) for k in bar_mode_options]
+                                bar_selected_display = st.radio(get_text('bar_mode'), bar_display_list, key="bar_mode_radio2")
+                                barmodechk2 = BAR_MODE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == bar_selected_display][0]]
                                 fig2 = bar_plot(filtered_df, x_axis2, y_axis2, z_axis2, barmodechk2, aggfunc=acheck2, color=clrchk)
                                 st.plotly_chart(fig2)
                                 st.session_state.fig2 = fig2
                             elif charts2 =='pie':
-                                pieaxis2 = st.radio(get_text('pie_plot_on'),('xaxis','yaxis'), 0, key="pie_axis_radio2")
+                                pie_display_list = [get_option_text(k) for k in pie_axis_options]
+                                pie_selected_display = st.radio(get_text('pie_plot_on'), pie_display_list, 0, key="pie_axis_radio2")
+                                pieaxis2 = PIE_AXIS_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == pie_selected_display][0]]
                                 fig2 = pie_plot(filtered_df, x_axis2, y_axis2, pieaxis2, color=clrchk)
                                 st.plotly_chart(fig2)
                                 st.session_state.fig2 = fig2
@@ -742,7 +944,9 @@ def main():
                                 if z_axis2 == get_text('no_none'):
                                     st.error(get_text('error_zaxis'))
                                 elif is_numeric_dtype(filtered_df[z_axis2]):
-                                    htmap_agg2 = st.sidebar.radio(get_text('aggregate_options_zaxis'),('mean','sum','count'), key="heatmap_agg2")
+                                    htmap_display_list = [get_option_text(k) for k in ['agg_mean', 'agg_sum', 'agg_count']]
+                                    htmap_selected_display = st.sidebar.radio(get_text('aggregate_options_zaxis'), htmap_display_list, key="heatmap_agg2")
+                                    htmap_agg2 = AGG_VALUE_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == htmap_selected_display][0]]
                                     fig2 = heatmap_plot(filtered_df, x_axis2, y_axis2, z_axis2, htmap_agg2, color=clrchk)
                                     st.plotly_chart(fig2)
                                     st.session_state.fig2 = fig2
@@ -751,14 +955,26 @@ def main():
                                     st.plotly_chart(fig2)
                                     st.session_state.fig2 = fig2
                             elif charts2 == 'histogram':
-                                histbox2 = st.radio(get_text('histogram_norm_2'),('count','percent','probability','density','probability density'), 0, key="hist_norm_radio2")
-                                histaxis2 = st.radio(get_text('histogram_on_2'),('xaxis','yaxis','x and yaxis'), 0, key="hist_axis_radio2")
+                                hist_norm_display_list = [get_option_text(k) for k in hist_norm_options]
+                                hist_norm_selected_display = st.radio(get_text('histogram_norm_2'), hist_norm_display_list, 0, key="hist_norm_radio2")
+                                histbox2 = HIST_NORM_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == hist_norm_selected_display][0]]
+                                
+                                hist_axis_display_list = [get_option_text(k) for k in hist_axis_options]
+                                hist_axis_selected_display = st.radio(get_text('histogram_on_2'), hist_axis_display_list, 0, key="hist_axis_radio2")
+                                histaxis2 = HIST_AXIS_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == hist_axis_selected_display][0]]
+                                
                                 fig2 = histogram_plot(filtered_df, x_axis2, y_axis2, histbox2, histaxis2)
                                 st.plotly_chart(fig2)
                                 st.session_state.fig2 = fig2
                             elif charts2 == 'box':
-                                boxpt2 = st.radio(get_text('box_plot_points_2'),('False','all','outliers','suspectedoutliers'), 1, key="box_points_radio2")
-                                boxaxis2 = st.radio(get_text('boxplot_on_2'),('xaxis','yaxis','x and yaxis'), 0, key="box_axis_radio2")
+                                box_points_display_list = [get_option_text(k) for k in box_points_options]
+                                box_points_selected_display = st.radio(get_text('box_plot_points_2'), box_points_display_list, 1, key="box_points_radio2")
+                                boxpt2 = BOX_POINTS_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == box_points_selected_display][0]]
+                                
+                                box_axis_display_list = [get_option_text(k) for k in hist_axis_options]
+                                box_axis_selected_display = st.radio(get_text('boxplot_on_2'), box_axis_display_list, 0, key="box_axis_radio2")
+                                boxaxis2 = HIST_AXIS_MAP[[k for k, v in OPTION_TRANSLATIONS[st.session_state.language].items() if v == box_axis_selected_display][0]]
+                                
                                 fig2 = box_plot(filtered_df, x_axis2, y_axis2, boxpt2, boxaxis2)
                                 st.plotly_chart(fig2)
                                 st.session_state.fig2 = fig2
@@ -797,8 +1013,155 @@ def main():
     with st.sidebar:
         st.markdown("---")
         st.markdown(f"### {get_text('export_page')}")
-        if st.button(get_text('export_page'), key='export_page_btn'):
-            st.info(f"请使用浏览器的 '另存为' 功能 (Ctrl+S) 将页面保存为HTML文件。\n\n或者点击右上角菜单 -> 打印 -> 保存为PDF。")
+        
+        if st.button(get_text('download_html'), key='export_page_btn'):
+            try:
+                current_html = f"""
+<!DOCTYPE html>
+<html lang="{st.session_state.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vizdxp - Visual Data Explorer</title>
+    <style>
+        body {{
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #ffffff;
+            color: #262730;
+        }}
+        .container {{
+            max-width: 1200px;
+            margin: 0 auto;
+        }}
+        h1 {{
+            color: #008ae6;
+            border-bottom: 2px solid #008ae6;
+            padding-bottom: 10px;
+        }}
+        h2 {{
+            color: #008ae6;
+        }}
+        .info-box {{
+            background-color: #f0f8ff;
+            border-left: 4px solid #008ae6;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }}
+        .warning-box {{
+            background-color: #fff8e6;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }}
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }}
+        th, td {{
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }}
+        th {{
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }}
+        tr:nth-child(even) {{
+            background-color: #f8f9fa;
+        }}
+        .filter-item {{
+            background-color: #e8f4f8;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border: 1px solid #b8daff;
+        }}
+        .footer {{
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9em;
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>vizdxp - Visual Data Explorer</h1>
+        <div class="info-box">
+            <strong>{get_text('language')}:</strong> {'中文' if st.session_state.language == 'zh' else 'English'}
+        </div>
+"""
+                
+                if df_raw is not None:
+                    current_html += f"""
+        <h2>{get_text('dataset_stats')}</h2>
+        <div class="info-box">
+            <strong>{get_text('num_records')}:</strong> {rows}<br>
+"""
+                    if st.session_state.filters:
+                        current_html += f"""
+            <strong>{get_text('filter_applied')}:</strong><br>
+"""
+                        for i, f in enumerate(st.session_state.filters):
+                            current_html += f"""
+            <div class="filter-item">{i+1}. {f['column']} - {f['operator']} - {f.get('value', '')}</div>
+"""
+                    current_html += """
+        </div>
+"""
+                
+                if is_valid_dataframe(filtered_df):
+                    current_html += f"""
+        <h3>{get_text('few_rows')}</h3>
+        <table>
+            <thead>
+                <tr>
+"""
+                    for col in filtered_df.columns:
+                        current_html += f"<th>{col}</th>"
+                    current_html += """
+                </tr>
+            </thead>
+            <tbody>
+"""
+                    for idx, row in filtered_df.head(10).iterrows():
+                        current_html += "<tr>"
+                        for col in filtered_df.columns:
+                            current_html += f"<td>{row[col]}</td>"
+                        current_html += "</tr>"
+                    current_html += """
+            </tbody>
+        </table>
+"""
+                
+                current_html += f"""
+        <div class="footer">
+            <p>Generated by vizdxp - Open Source Visualization Tool</p>
+            <p>Contact: vizdxp@gmail.com</p>
+        </div>
+    </div>
+</body>
+</html>
+"""
+                st.session_state.html_content = current_html
+                st.session_state.html_exported = True
+                st.success(get_text('html_generated'))
+            except Exception as e:
+                st.error(f"Error generating HTML: {str(e)}")
+        
+        if st.session_state.html_exported and st.session_state.html_content:
+            st.download_button(
+                label=get_text('download_html'),
+                data=st.session_state.html_content,
+                file_name='vizdxp_export.html',
+                mime='text/html'
+            )
 
 #if __name__ == "__main__":
 main()
